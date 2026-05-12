@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  # ----------------------------
+  # [TODO] 候选人请在此处补充配置
+  # ----------------------------
+
+  # 示例结构 (请取消注释并修改):
+
+  db:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: gantt_db
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+
+  gantt-c-backend:
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://user:password@db:5432/gantt_db?schema=public
+    depends_on:
+      - db
+
+  gantt-c-frontend:
+    build: 
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
+    depends_on:
+      - gantt-c-backend
+
+volumes:
+  db_data:
